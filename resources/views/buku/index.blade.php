@@ -65,24 +65,34 @@
     <div class="card-body p-0">
         <div class="table-responsive">
             <table class="table table-hover align-middle mb-0">
-                <thead>
-                    <tr>
-                        <th class="ps-3" style="width: 50px;">No</th>
-                        {{-- TODO 9: Tambahkan header kolom Sampul --}}
-                        <th>Judul Buku</th>
-                        <th>Penulis</th>
-                        <th>Penerbit</th>
-                        <th class="text-center">Tahun</th>
-                        <th class="text-center">Stok</th>
-                        <th class="text-end pe-3" style="width: 170px;">Aksi</th>
-                    </tr>
-                </thead>
+<thead>
+    <tr>
+        <th class="ps-3" style="width: 50px;">No</th>
+        <th style="width: 90px;">Sampul</th>
+        <th>Judul Buku</th>
+        <th>Penulis</th>
+        <th>Penerbit</th>
+        <th class="text-center">Tahun</th>
+        <th class="text-center">Stok</th>
+        <th class="text-end pe-3" style="width: 170px;">Aksi</th>
+    </tr>
+</thead>
                 <tbody>
                     @forelse($buku as $index => $item)
-                        <tr>
-                            <td class="ps-3 text-muted">{{ $buku->firstItem() + $index }}</td>
-                            {{-- TODO 9: Tampilkan thumbnail sampul buku ($item->cover) jika ada menggunakan asset('storage/' . $item->cover) --}}
-                            <td class="fw-semibold text-dark">{{ $item->judul }}</td>
+<tr>
+    <td class="ps-3 text-muted">{{ $buku->firstItem() + $index }}</td>
+    <td>
+        @if($item->cover)
+            <img src="{{ asset('storage/' . $item->cover) }}" alt="{{ $item->judul }}"
+                 class="rounded" style="width: 50px; height: 70px; object-fit: cover;">
+        @else
+            <div class="bg-light text-muted d-flex align-items-center justify-content-center rounded"
+                 style="width: 50px; height: 70px;">
+                <i class="bi bi-book"></i>
+            </div>
+        @endif
+    </td>
+    <td class="fw-semibold text-dark">{{ $item->judul }}</td>
                             <td>{{ $item->penulis }}</td>
                             <td>{{ $item->penerbit }}</td>
                             <td class="text-center">{{ $item->tahun_terbit }}</td>

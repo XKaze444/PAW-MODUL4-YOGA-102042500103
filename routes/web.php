@@ -1,3 +1,4 @@
+
 <?php
 
 use App\Http\Controllers\AnggotaController;
@@ -8,40 +9,70 @@ use App\Http\Controllers\HomeController;
 use App\Http\Controllers\PeminjamanController;
 use Illuminate\Support\Facades\Route;
 
-// ============================================================
-// 1. PUBLIC ROUTES (Dapat diakses oleh semua pengguna / Guest)
-// ============================================================
-Route::get('/', [HomeController::class, 'index'])->name('home');
-Route::get('/katalog/{buku}', [HomeController::class, 'show'])->name('buku.publik.show');
 
-// Rute Autentikasi (Hanya untuk pengguna yang belum login)
+// ============================================================
+// 1. PUBLIC ROUTES (Dapat diakses semua pengguna / Guest)
+// ============================================================
+
+// Halaman utama / Katalog Buku
+Route::get('/', [HomeController::class, 'index'])->name('home');
+
+// Detail buku publik
+Route::get('/katalog/{buku}', [HomeController::class, 'show'])
+    ->name('buku.publik.show');
+
+
+// ============================================================
+// 2. AUTHENTICATION ROUTES
+// ============================================================
+
+// Login dan Register (Khusus pengguna yang belum login)
 Route::middleware('guest')->group(function () {
-    Route::get('/login', [AuthController::class, 'showLoginForm'])->name('login');
+
+    Route::get('/login', [AuthController::class, 'showLoginForm'])
+        ->name('login');
+
     Route::post('/login', [AuthController::class, 'login']);
-    Route::get('/register', [AuthController::class, 'showRegisterForm'])->name('register');
+
+    Route::get('/register', [AuthController::class, 'showRegisterForm'])
+        ->name('register');
+
     Route::post('/register', [AuthController::class, 'register']);
 });
 
-// Logout (Hanya untuk pengguna yang sudah login)
-Route::post('/logout', [AuthController::class, 'logout'])->name('logout')->middleware('auth');
+
+// Logout (Khusus pengguna yang sudah login)
+Route::post('/logout', [AuthController::class, 'logout'])
+    ->name('logout')
+    ->middleware('auth');
+
 
 // ============================================================
-// 2. ADMIN ROUTES
+// 3. ADMIN ROUTES (Khusus Admin)
 // ============================================================
-// TODO: Tambahkan proteksi middleware 'role:admin' pada grup rute admin di bawah ini
-Route::middleware(['auth'])->group(function () {
 
-    // Dashboard
-    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+Route::middleware(['auth', 'role:admin'])->group(function () {
 
-    // Resource CRUD Data Buku (dengan fitur Upload Cover)
+    // Dashboard Admin
+    Route::get('/dashboard', [DashboardController::class, 'index'])
+        ->name('dashboard');
+
+
+    // CRUD Data Buku
     Route::resource('buku', BukuController::class);
 
-    // Resource CRUD Data Anggota
-    Route::resource('anggota', AnggotaController::class)->parameters(['anggota' => 'anggota']);
 
-    // Resource Peminjaman & Transaksi Pengembalian
+    // CRUD Data Anggota
+    Route::resource('anggota', AnggotaController::class)
+        ->parameters(['anggota' => 'anggota']);
+
+
+    // CRUD Peminjaman
     Route::resource('peminjaman', PeminjamanController::class);
-    Route::put('/peminjaman/{peminjaman}/kembali', [PeminjamanController::class, 'kembali'])->name('peminjaman.kembali');
-});
 
+
+    // Transaksi Pengembalian Buku
+    Route::put('/peminjaman/{peminjaman}/kembali', [PeminjamanController::class, 'kembali'])
+        ->name('peminjaman.kembali');
+
+});
